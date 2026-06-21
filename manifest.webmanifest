@@ -1,0 +1,15 @@
+{
+  "name": "TA Field Survey",
+  "short_name": "TA Survey",
+  "description": "Threshold-morphology & CPTED field survey — Form A, CPTED, Photos, IQ-30, with Google Drive sync.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

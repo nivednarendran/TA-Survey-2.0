@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#1B2A4A"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>TA Field Survey</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#1B2A4A;--navy2:#26385f;--ink:#1c2230;--paper:#f5f3ee;--card:#ffffff;--line:#e2ddd2;--sub:#6b7280;
+--terra:#b0572e;--teal:#2f6a63;--ochre:#cc9e3d;--ok:#2f7d57;--bad:#b0472e;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding-bottom:78px}
+header{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;padding:env(safe-area-inset-top) 0 0}
+.hbar{display:flex;align-items:center;gap:8px;padding:11px 14px}
+.hbar h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.3px;flex:1}
+.hbtn{background:rgba(255,255,255,.13);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:600}
+.ctxbar{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--navy2);font-size:12.5px;color:#dfe6f3}
+.ctxbar b{color:#fff}
+.sync{font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.12);color:#cdd6e6;white-space:nowrap}
+.sync.on{background:rgba(86,196,140,.22);color:#bfeccd}
+.sync.err{background:rgba(220,120,90,.25);color:#f4cab8}
+main{max-width:760px;margin:0 auto;padding:14px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h3{margin:0 0 4px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--terra)}
+.card h3 .w{color:var(--sub);font-weight:600}
+.item{margin:14px 0}
+.item label{display:block;font-size:14px;font-weight:600;margin:0 0 7px}
+.item .hint{color:var(--sub);font-weight:400;font-size:12.5px}
+input[type=range]{width:100%;accent-color:var(--navy);height:26px}
+.rangewrap{display:flex;align-items:center;gap:12px}
+.rangeval{min-width:34px;text-align:center;font-weight:700;font-size:16px;color:var(--navy);background:var(--paper);border-radius:8px;padding:4px 0}
+select,textarea,input[type=text]{width:100%;font-size:15px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-family:inherit}
+textarea{min-height:74px;resize:vertical}
+.seg{display:flex;flex-wrap:wrap;gap:7px}
+.seg button{flex:1 1 auto;min-width:30%;padding:9px;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:13px;color:var(--ink)}
+.seg button.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chk{display:flex;flex-wrap:wrap;gap:7px}
+.chk button{padding:8px 10px;border:1px solid var(--line);background:#fff;border-radius:20px;font-size:12.5px}
+.chk button.sel{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;font-size:15px;font-weight:700;margin-top:8px}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn.warn{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.gps{font-size:12.5px;color:var(--sub);margin-top:6px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.stat .b{flex:1 1 44%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.stat .b .n{font-size:30px;font-weight:800;color:var(--navy)}
+.stat .b .l{font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
+.citycard{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#fff}
+.citycard b{font-size:15px}.citycard span{font-size:12.5px;color:var(--sub)}
+.score{font-size:42px;font-weight:800;text-align:center;color:var(--navy)}
+.scorebar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}
+.scorebar>div{height:100%;background:linear-gradient(90deg,var(--terra),var(--ochre),var(--teal))}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.photos .ph{position:relative;width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photos .ph img{width:100%;height:100%;object-fit:cover}
+.photos .ph button{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:22px;height:22px;font-size:13px}
+.empty{color:var(--sub);font-size:13px;text-align:center;padding:18px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:10.5px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{font-size:19px}
+nav button.active{color:var(--navy);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(15,20,35,.55);z-index:50;display:none;align-items:flex-end}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px;max-height:88vh;overflow:auto}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:24px;font-size:13.5px;z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+.note{font-size:12px;color:var(--sub);line-height:1.5}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hbar">
+    <h1>TA&nbsp;Field&nbsp;Survey</h1>
+    <span id="syncChip" class="sync">○ Local</span>
+    <button class="hbtn" onclick="openCtx()">⚙</button>
+    <button class="hbtn" onclick="openSync()">☁</button>
+  </div>
+  <div class="ctxbar">
+    <span id="ctxText">No context set</span>
+  </div>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="t-dash" class="tab active">
+    <div class="stat">
+      <div class="b"><div class="n" id="cA">0</div><div class="l">Form A</div></div>
+      <div class="b"><div class="n" id="cC">0</div><div class="l">CPTED</div></div>
+      <div class="b"><div class="n" id="cP">0</div><div class="l">Photos</div></div>
+      <div class="b"><div class="n" id="cI">0</div><div class="l">Interviews</div></div>
+    </div>
+    <div class="card">
+      <h3>Current Context</h3>
+      <div id="dashCtx" class="note" style="font-size:14px;color:var(--ink)">Tap ⚙ to set the study context.</div>
+      <button class="btn ghost" style="margin-top:12px" onclick="openCtx()">⚙ Set / Change Context</button>
+    </div>
+    <div class="card">
+      <h3>Study Precincts</h3>
+      <div class="citycard"><div><b>Fort Kochi</b><br><span>16 streets · 316 segments · Kerala</span></div><span>FK</span></div>
+      <div class="citycard"><div><b>Georgetown</b><br><span>10 streets · 299 segments · Chennai</span></div><span>GT</span></div>
+      <div class="citycard"><div><b>White Town</b><br><span>8 streets · 232 segments · Pondicherry</span></div><span>WT</span></div>
+    </div>
+    <div class="card">
+      <h3>Cloud</h3>
+      <div id="syncInfo" class="note">Not connected to Google Drive. Tap ☁ to connect and sync across devices.</div>
+      <button class="btn ghost" style="margin-top:12px" onclick="openSync()">☁ Drive Sync</button>
+    </div>
+  </section>
+
+  <!-- FORM A --><section id="t-formA" class="tab"></section>
+  <!-- CPTED  --><section id="t-cpted" class="tab"></section>
+  <!-- PHOTO  --><section id="t-photo" class="tab">
+    <div class="card">
+      <h3>Photo Record</h3>
+      <div class="item"><label>Category</label>
+        <select id="ph_cat">
+          <option>Street view / general</option><option>Threshold / verandah / arcade</option>
+          <option>Frontage elevation</option><option>Encroachment / capture</option>
+          <option>CPTED feature</option><option>Hazard / defect</option>
+          <option>Heritage element</option><option>Greenery / trees</option><option>Night / evening</option><option>Other</option>
+        </select>
+      </div>
+      <div class="item"><label>Frames <span class="hint">(camera or gallery; auto-resized)</span></label>
+        <input type="file" id="ph_file" accept="image/*" capture="environment" multiple onchange="addPhotos(event)" style="display:none">
+        <button class="btn ghost" onclick="document.getElementById('ph_file').click()">＋ Add photo(s)</button>
+        <div class="photos" id="ph_list"><div class="empty">No photos added</div></div>
+      </div>
+      <div class="item"><label>Notes</label><textarea id="ph_notes"></textarea></div>
+      <div class="gps" id="ph_gps">📍 GPS not captured</div>
+      <button class="btn ghost" onclick="capGPS('ph')">📍 Capture GPS</button>
+      <button class="btn primary" onclick="savePhoto()">✓ Save Photo Record</button>
+    </div>
+  </section>
+  <!-- INTERVIEW --><section id="t-iview" class="tab"></section>
+  <!-- DB --><section id="t-db" class="tab">
+    <div class="card">
+      <h3>Data</h3>
+      <div class="note" id="dbInfo"></div>
+      <button class="btn primary" style="margin-top:12px" onclick="exportXlsx()">⇩ Export Excel (.xlsx)</button>
+      <button class="btn ghost" onclick="exportJson()">⇩ Export backup (.json)</button>
+      <button class="btn ghost" onclick="syncNow(true)">☁ Sync now</button>
+      <button class="btn warn" onclick="clearAll()">🗑 Clear all local data</button>
+    </div>
+    <div class="card"><h3>About</h3><div class="note">TA Field Survey v2 — Form A, CPTED, Photographic and IQ-30 instruments with Google Drive sync. Records are stored on this device and synced to a single file in your Google Drive when connected. Built for the study of colonial-port threshold morphology and CPTED.</div></div>
+  </section>
+</main>
+
+<nav>
+  <button data-tab="dash" class="active" onclick="tab('dash')"><span class="ic">▤</span>Dash</button>
+  <button data-tab="formA" onclick="tab('formA')"><span class="ic">📋</span>Form A</button>
+  <button data-tab="cpted" onclick="tab('cpted')"><span class="ic">👁</span>CPTED</button>
+  <button data-tab="photo" onclick="tab('photo')"><span class="ic">📷</span>Photo</button>
+  <button data-tab="iview" onclick="tab('iview')"><span class="ic">💬</span>Interview</button>
+  <button data-tab="db" onclick="tab('db')"><span class="ic">🗄</span>DB</button>
+</nav>
+
+<!-- CONTEXT MODAL -->
+<div class="modal" id="ctxModal"><div class="sheet">
+  <h2>⚙ Study Context</h2>
+  <div class="item"><label>City / Precinct</label>
+    <select id="cx_city" onchange="fillStreets()">
+      <option value="">-- select --</option>
+      <option value="FK">Fort Kochi (FK)</option>
+      <option value="GT">Georgetown, Chennai (GT)</option>
+      <option value="WT">White Town, Pondicherry (WT)</option>
+    </select></div>
+  <div class="item"><label>Street</label><select id="cx_street" onchange="fillSegMax()"><option value="">-- select city first --</option></select></div>
+  <div class="item"><label>Segment #</label><input type="text" id="cx_seg" inputmode="numeric" placeholder="e.g. 5"></div>
+  <div class="item"><label>Collector name</label><input type="text" id="cx_collector" placeholder="your name"></div>
+  <button class="btn primary" onclick="saveCtx()">Save Context</button>
+  <button class="btn ghost" onclick="closeModal('ctxModal')">Cancel</button>
+</div></div>
+
+<!-- SYNC MODAL -->
+<div class="modal" id="syncModal"><div class="sheet">
+  <h2>☁ Google Drive Sync</h2>
+  <div class="item"><label>Status</label><div id="sync_status" class="note">Not connected.</div></div>
+  <div class="item"><label>Google OAuth Client ID <span class="hint">(one-time)</span></label>
+    <input type="text" id="cx_clientid" placeholder="xxxx.apps.googleusercontent.com">
+    <div class="note" style="margin-top:6px">Create a free OAuth <b>Web</b> client in Google Cloud, enable the <b>Drive API</b>, and add this site to <b>Authorised JavaScript origins</b>. See README_DriveSync_Setup. Your data syncs to a single file <b>ta-survey-data.json</b> in your Drive.</div>
+  </div>
+  <button class="btn primary" onclick="connectDrive()">Connect &amp; Sync</button>
+  <button class="btn ghost" onclick="syncNow(true)">Sync now</button>
+  <button class="btn ghost" onclick="disconnectDrive()">Disconnect</button>
+  <button class="btn ghost" onclick="closeModal('syncModal')">Close</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const CITY={FK:"Fort Kochi, Kerala",GT:"Georgetown, Chennai",WT:"White Town, Pondicherry"};
+const STREETS={
+ FK:[["FK-01","Bazaar Road",28],["FK-02","Rose Street",22],["FK-03","Napier Street",19],["FK-04","Princess Street",26],["FK-05","Calvathy Road",18],["FK-06","Quiros Street",14],["FK-07","Burgher Street",16],["FK-08","Lily Street",12],["FK-09","Ridsdale Road",21],["FK-10","Church Road",24],["FK-11","Tower Road",20],["FK-12","River Road",18],["FK-13","Jew Town Road (Mattancherry)",23],["FK-14","Synagogue Lane (Mattancherry)",15],["FK-15","Palace Road (Mattancherry)",19],["FK-16","Boat Jetty Road (Ernakulam)",21]],
+ GT:[["GT-01","Muthialpet High Road",36],["GT-02","Govindappa Naicken St",31],["GT-03","Rajaji Salai",28],["GT-04","Armenian Street",24],["GT-05","Coral Merchant Street",33],["GT-06","Mannady Street",27],["GT-07","Aringnar Anna Salai (Broadway)",22],["GT-08","Nyniappa Maistry St",34],["GT-09","Netaji SC Bose Road",36],["GT-10","China Bazaar Road",28]],
+ WT:[["WT-01","Rue de la Marine",34],["WT-02","Rue Dumas",31],["WT-03","Rue Suffren",28],["WT-04","Rue Romain Rolland",26],["WT-05","Rue Laval",24],["WT-06","Rue Bussy",29],["WT-07","Goubert Avenue",32],["WT-08","Nehru Street",28]]
+};
+const FORMA=[
+ {h:"Street Environment"},
+ {id:"A1",t:"scale",l:"A1. Sidewalk width",hint:"1=very narrow → 10=very wide"},
+ {id:"A2",t:"scale",l:"A2. Sidewalk buffering / continuity",hint:"1=none → 10=excellent"},
+ {id:"A3",t:"scale",l:"A3. Tree density & canopy",hint:"1=none → 10=dense"},
+ {id:"A4",t:"sel",l:"A4. Street type",o:["Arterial","Collector","Local","Mixed-use corridor","Pedestrian street"]},
+ {id:"A5",t:"sel",l:"A5. Land use",o:["Residential","Commercial","Mixed","Institutional","Industrial","Open space / Park"]},
+ {h:"Threshold & Pedestrian Experience"},
+ {id:"A6",t:"scale",l:"A6. Crowding / human presence",hint:"1=empty → 10=very busy"},
+ {id:"A7",t:"scale",l:"A7. Perceived walkability",hint:"1=very poor → 10=excellent"},
+ {id:"ATT",t:"sel",l:"Threshold type (A–E gradient)",o:["A — full plinth + colonnade","B — colonnade/verandah retained","C — vestigial / setback","D — captured / encroached","E — walled / blank"]},
+ {id:"A8",t:"sel",l:"A8. Peak period",o:["Morning (6–10)","Midday (10–2)","Afternoon (2–6)","Evening (6–9)","Night (9+)"]},
+ {id:"A9",t:"sel",l:"A9. Weather",o:["Clear / sunny","Partly cloudy","Overcast","Light rain","Heavy rain","Hot (>35°C)"]},
+ {h:"Network & Safety"},
+ {id:"A10",t:"scale",l:"A10. Network accessibility (integration)",hint:"1=disconnected → 10=highly connected"},
+ {id:"A11",t:"scale",l:"A11. Community infrastructure",hint:"1=none → 10=excellent"},
+ {id:"A12",t:"scale",l:"A12. Active frontage proportion",hint:"1=none → 10=continuous"},
+ {id:"A13",t:"sel",l:"A13. Universal access",o:["Fully accessible","Mostly accessible","Partially accessible","Not accessible"]},
+ {id:"A14",t:"sel",l:"A14. Crossing quality",o:["Signalised + curb cuts","Marked crossing only","Unmarked crossing","No formal crossing"]},
+ {h:"Conflict & Dominance"},
+ {id:"A15",t:"scale",l:"A15. Dominance width",hint:"1=pedestrian → 10=vehicle dominant"},
+ {id:"A16",t:"scale",l:"A16. Pedestrian–vehicle conflict",hint:"1=none → 10=severe"},
+ {id:"A17",t:"sel",l:"A17. Traffic volume",o:["Very light","Light","Moderate","Heavy","Very heavy"]},
+ {id:"A18",t:"sel",l:"A18. Pavement condition",o:["Excellent","Good","Fair","Poor","Very poor"]},
+ {id:"Anotes",t:"area",l:"Observer notes"}
+];
+const CPTED=[
+ {k:"NS",name:"Natural Surveillance",w:30,items:["Sightlines along the segment are open & continuous","Building faces are transparent / overlook the street","Occupants can watch the street from thresholds","No blind corners or hidden recesses","Lighting supports evening visibility","Casual observers (shopkeepers, sitters) present"]},
+ {k:"AC",name:"Access Control",w:25,items:["Legitimate entries are clearly legible","Pedestrian and vehicle movement are separated","Level changes / markers signal the transition","Informal control by shopkeepers is evident","No unauthorised or hidden access routes"]},
+ {k:"TD",name:"Territorial Definition",w:25,items:["Active frontage along the segment","Threshold articulation (verandah/arcade/plinth)","Ownership signals (kolam, planting, signage)","Public–private gradient is legible","Frontage is cared-for, not derelict"]},
+ {k:"MT",name:"Maintenance",w:20,items:["Pavement / surface in good condition","Free of refuse and litter","Frontage structurally sound","Free of vandalism / graffiti"]}
+];
+const IVIEW=[
+ {h:"Respondent profile"},
+ {id:"IQ1",t:"radio",l:"IQ1. Gender",o:["Male","Female","Non-binary","Prefer not to say"]},
+ {id:"IQ2",t:"radio",l:"IQ2. Age group",o:["15–24","25–34","35–49","50–64","65+"]},
+ {id:"IQ3",t:"radio",l:"IQ3. Mobility aid",o:["None","Walking stick / crutch","Wheelchair","Pram / stroller"]},
+ {h:"Walking behaviour"},
+ {id:"IQ4",t:"radio",l:"IQ4. How often do you walk here?",o:["Daily","Several times/week","Weekly","Monthly","Rarely / first time"]},
+ {id:"IQ5",t:"radio",l:"IQ5. Primary trip purpose",o:["Work / school","Shopping / errands","Recreation / exercise","Social / visiting","Transit connection","Other"]},
+ {id:"IQ6",t:"radio",l:"IQ6. Usual arrival mode",o:["Walk from home","Bus / transit","Car drop-off","Bicycle","Auto-rickshaw","Other"]},
+ {h:"Perceptions (1–10)"},
+ {id:"IQ7",t:"scale",l:"IQ7. Overall safety feeling"},
+ {id:"IQ8",t:"scale",l:"IQ8. Comfort walking here"},
+ {id:"IQ9",t:"scale",l:"IQ9. Satisfaction with street quality"},
+ {id:"IQ10",t:"checks",l:"IQ10. Improvements most needed (select all)",o:["Better footpath","More shade / trees","Better lighting","Safer crossings","Reduced traffic speed","Rest areas / seating","Cleaner environment","Better security","Accessible ramps","Nothing — satisfied"]},
+ {h:"Threshold & place experience"},
+ {id:"IQ11",t:"radio",l:"IQ11. Transition to adjacent spaces",o:["Seamless / well-connected","Slightly abrupt","Very abrupt / hostile","Not applicable"]},
+ {id:"IQ12",t:"radio",l:"IQ12. Sense of enclosure",o:["Very enclosed","Moderately enclosed","Open / exposed","Varied along street"]},
+ {id:"IQ13",t:"radio",l:"IQ13. Sense of belonging",o:["Strongly yes","Somewhat yes","Neutral","Somewhat no","Strongly no"]},
+ {id:"IQ14",t:"radio",l:"IQ14. Conflict with vehicles",o:["Never","Rarely","Sometimes","Often","Always"]},
+ {h:"Street use & environment"},
+ {id:"IQ15",t:"radio",l:"IQ15. Time spent per trip",o:["<5 min","5–15 min","15–30 min",">30 min"]},
+ {id:"IQ16",t:"radio",l:"IQ16. Familiarity",o:["Very — daily","Familiar — regular","Somewhat","Unfamiliar — passing"]},
+ {id:"IQ17",t:"radio",l:"IQ17. Night lighting adequacy",o:["Very adequate","Adequate","Insufficient / dark spots","Very poor / avoid","Never use at night"]},
+ {id:"IQ18",t:"radio",l:"IQ18. Shade & thermal comfort",o:["Very comfortable","Comfortable","Sometimes uncomfortable","Very hot / no shade"]},
+ {id:"IQ19",t:"checks",l:"IQ19. Social interactions observed (select all)",o:["Casual greetings","Gatherings / lingering","Vendors / hawkers","Children playing","Elderly present","None — pass through"]},
+ {id:"IQ20",t:"radio",l:"IQ20. Overall character",o:["Vibrant & active","Quiet & residential","Busy & stressful","Neglected / run-down","Heritage / historic","Mixed / transitional"]},
+ {h:"Walkability & safety barriers"},
+ {id:"IQ21",t:"checks",l:"IQ21. Main barriers to walking (select all)",o:["Narrow / blocked footpath","Fast / heavy traffic","No shade / heat","Broken pavement","Vehicles on footpath","Poor crossings","Fear of crime / harassment","None"]},
+ {id:"IQ22",t:"radio",l:"IQ22. Safety from crime / harassment",o:["Very safe","Mostly safe","Somewhat unsafe","Unsafe","Very unsafe"]},
+ {id:"IQ23",t:"radio",l:"IQ23. Places to rest or wait",o:["Many","Some","Very few","None"]},
+ {h:"Heritage, identity & environment"},
+ {id:"IQ24",t:"radio",l:"IQ24. Heritage / cultural identity",o:["Strong heritage","Some elements","Little recognisable","Generic"]},
+ {id:"IQ25",t:"radio",l:"IQ25. Cleanliness / maintenance",o:["Very clean","Mostly clean","Somewhat neglected","Very dirty"]},
+ {id:"IQ26",t:"radio",l:"IQ26. Green infrastructure",o:["Excellent","Adequate","Insufficient","None / bare"]},
+ {h:"Access & connectivity"},
+ {id:"IQ27",t:"radio",l:"IQ27. Transit access",o:["Very easy (<5 min)","Easy","Difficult","None nearby","Don't use transit"]},
+ {id:"IQ28",t:"radio",l:"IQ28. Pedestrian–cyclist conflict",o:["None — separated","Minor","Regular / unsafe","No cyclists"]},
+ {h:"Open responses"},
+ {id:"IQ29",t:"area",l:"IQ29. Biggest walking challenge here"},
+ {id:"IQ30",t:"area",l:"IQ30. Suggestions for improvement"},
+ {id:"IQnotes",t:"area",l:"Observer notes"}
+];
+
+/* ---------------- STATE ---------------- */
+let DB=load();
+function blank(){return {context:null,formA:[],cpted:[],photos:[],interviews:[]};}
+function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem('ta_db_v2'))||{});}catch(e){return blank();}}
+function persist(){localStorage.setItem('ta_db_v2',JSON.stringify(DB));autosync();}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random().toString(16).slice(2));}
+let phBuffer=[],gps={ph:null};
+
+/* ---------------- UI HELPERS ---------------- */
+function tab(n){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ document.getElementById('t-'+n).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));
+ window.scrollTo(0,0);}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function scaleRow(id,val){return `<div class="rangewrap"><input type="range" min="1" max="${val||10}" value="${Math.ceil((val||10)/2)}" id="${id}" oninput="document.getElementById('${id}_v').textContent=this.value"><span class="rangeval" id="${id}_v">${Math.ceil((val||10)/2)}</span></div>`;}
+function segRow(id,opts){return `<div class="seg" id="${id}">`+opts.map(o=>`<button type="button" onclick="pick(this)">${o}</button>`).join('')+`</div>`;}
+function chkRow(id,opts){return `<div class="chk" id="${id}">`+opts.map(o=>`<button type="button" onclick="this.classList.toggle('sel')">${o}</button>`).join('')+`</div>`;}
+function pick(b){[...b.parentNode.children].forEach(x=>x.classList.remove('sel'));b.classList.add('sel');}
+function getSeg(id){const e=document.querySelector('#'+id+' .sel');return e?e.textContent:"";}
+function getChks(id){return [...document.querySelectorAll('#'+id+' .sel')].map(x=>x.textContent).join("; ");}
+
+/* ---------------- RENDER FORMS ---------------- */
+function renderForm(el,schema,scaleMax){
+ let h="";let open=false;
+ schema.forEach(it=>{
+  if(it.h){ if(open)h+=`</div>`; h+=`<div class="card"><h3>${it.h}</h3>`; open=true; return;}
+  if(!open){h+=`<div class="card">`;open=true;}
+  h+=`<div class="item"><label>${it.l} ${it.hint?`<span class="hint">(${it.hint})</span>`:""}</label>`;
+  if(it.t==="scale")h+=scaleRow(it.id,scaleMax||10);
+  else if(it.t==="sel")h+=`<select id="${it.id}"><option value="">— select —</option>`+it.o.map(o=>`<option>${o}</option>`).join('')+`</select>`;
+  else if(it.t==="radio")h+=segRow(it.id,it.o);
+  else if(it.t==="checks")h+=chkRow(it.id,it.o);
+  else if(it.t==="area")h+=`<textarea id="${it.id}"></textarea>`;
+  h+=`</div>`;
+ });
+ if(open)h+=`</div>`;
+ el.innerHTML=h;
+}
+function buildFormA(){
+ const el=document.getElementById('t-formA');
+ renderForm(el,FORMA,10);
+ el.insertAdjacentHTML('beforeend',`<div class="card"><div class="gps" id="A_gps">📍 GPS not captured</div><button class="btn ghost" onclick="capGPS('A')">📍 Capture GPS</button><button class="btn primary" onclick="saveFormA()">✓ Save Form A Record</button></div>`);
+ gps.A=null;
+}
+function buildCPTED(){
+ const el=document.getElementById('t-cpted');
+ let h=`<div class="card" style="position:sticky;top:96px;z-index:10"><h3>Live CPTED Score</h3><div class="score" id="cptedScore">--</div><div class="scorebar"><div id="cptedBar" style="width:0%"></div></div><div class="note" style="text-align:center">NS 30% · AC 25% · TD 25% · MT 20% · rated 1–6</div></div>`;
+ CPTED.forEach(s=>{
+  h+=`<div class="card"><h3>${s.k} — ${s.name} <span class="w">(${s.w}%)</span></h3>`;
+  s.items.forEach((it,i)=>{const id=s.k+i;h+=`<div class="item"><label>${it}</label><div class="rangewrap"><input type="range" min="1" max="6" value="3" id="${id}" oninput="document.getElementById('${id}_v').textContent=this.value;calcCPTED()"><span class="rangeval" id="${id}_v">3</span></div></div>`;});
+  h+=`</div>`;
+ });
+ h+=`<div class="card"><div class="item"><label>Observer notes</label><textarea id="Cnotes"></textarea></div><div class="gps" id="C_gps">📍 GPS not captured</div><button class="btn ghost" onclick="capGPS('C')">📍 Capture GPS</button><button class="btn primary" onclick="saveCPTED()">✓ Save CPTED Record</button></div>`;
+ el.innerHTML=h; gps.C=null; calcCPTED();
+}
+function calcCPTED(){
+ let comp=0;
+ CPTED.forEach(s=>{let sum=0;s.items.forEach((it,i)=>sum+=+document.getElementById(s.k+i).value);
+   const avg=sum/s.items.length; const norm=(avg-1)/5*100; comp+=norm*s.w/100;});
+ comp=Math.round(comp);
+ document.getElementById('cptedScore').textContent=comp;
+ document.getElementById('cptedBar').style.width=comp+'%';
+ return comp;
+}
+function buildIView(){
+ const el=document.getElementById('t-iview');
+ renderForm(el,IVIEW,10);
+ el.insertAdjacentHTML('beforeend',`<div class="card"><button class="btn primary" onclick="saveIView()">✓ Save Interview Record</button></div>`);
+}
+
+/* ---------------- COLLECT & SAVE ---------------- */
+function ctxOK(){ if(!DB.context){toast("Set the study context first (⚙)");openCtx();return false;} return true;}
+function rec(extra){return Object.assign({_id:uid(),_ts:Date.now(),ctx:DB.context},extra);}
+function readForm(schema){const o={};schema.forEach(it=>{if(it.h)return;const e=document.getElementById(it.id);
+  if(it.t==="scale")o[it.id]=+e.value; else if(it.t==="sel"||it.t==="area")o[it.id]=e.value;
+  else if(it.t==="radio")o[it.id]=getSeg(it.id); else if(it.t==="checks")o[it.id]=getChks(it.id);});return o;}
+function saveFormA(){if(!ctxOK())return;DB.formA.push(rec(Object.assign(readForm(FORMA),{gps:gps.A})));persist();render();toast("Form A saved ✓");buildFormA();}
+function saveCPTED(){if(!ctxOK())return;const d={composite:calcCPTED(),notes:document.getElementById('Cnotes').value,gps:gps.C};
+  CPTED.forEach(s=>s.items.forEach((it,i)=>d[s.k+i]=+document.getElementById(s.k+i).value));
+  DB.cpted.push(rec(d));persist();render();toast("CPTED saved ✓ ("+d.composite+")");buildCPTED();}
+function saveIView(){if(!ctxOK())return;DB.interviews.push(rec(readForm(IVIEW)));persist();render();toast("Interview saved ✓");buildIView();}
+function savePhoto(){if(!ctxOK())return;if(!phBuffer.length){toast("Add at least one photo");return;}
+  DB.photos.push(rec({category:document.getElementById('ph_cat').value,images:phBuffer.slice(),notes:document.getElementById('ph_notes').value,gps:gps.ph}));
+  persist();render();toast("Photo record saved ✓");phBuffer=[];gps.ph=null;document.getElementById('ph_notes').value="";renderPh();document.getElementById('ph_gps').textContent="📍 GPS not captured";}
+
+/* ---------------- PHOTOS ---------------- */
+function addPhotos(ev){const files=[...ev.target.files];files.forEach(f=>{const r=new FileReader();r.onload=e=>{downscale(e.target.result,d=>{phBuffer.push(d);renderPh();});};r.readAsDataURL(f);});ev.target.value="";}
+function downscale(dataUrl,cb){const img=new Image();img.onload=()=>{const M=1280;let{width:w,height:h}=img;if(w>M||h>M){if(w>h){h=h*M/w;w=M;}else{w=w*M/h;h=M;}}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.72));};img.src=dataUrl;}
+function renderPh(){const el=document.getElementById('ph_list');if(!phBuffer.length){el.innerHTML='<div class="empty">No photos added</div>';return;}
+ el.innerHTML=phBuffer.map((d,i)=>`<div class="ph"><img src="${d}"><button onclick="phBuffer.splice(${i},1);renderPh()">×</button></div>`).join('');}
+
+/* ---------------- GPS ---------------- */
+function capGPS(which){if(!navigator.geolocation){toast("No geolocation");return;}
+ toast("Locating…");navigator.geolocation.getCurrentPosition(p=>{const g={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};gps[which]=g;
+  document.getElementById(which+'_gps').textContent=`📍 ${g.lat}, ${g.lng} (±${g.acc} m)`;},e=>toast("GPS failed: "+e.message),{enableHighAccuracy:true,timeout:10000});}
+
+/* ---------------- CONTEXT ---------------- */
+function openCtx(){const c=DB.context;if(c){cx_city.value=c.cityCode;fillStreets();cx_street.value=c.streetId;fillSegMax();cx_seg.value=c.segment;cx_collector.value=c.collector||"";}openModal('ctxModal');}
+function fillStreets(){const code=cx_city.value;const s=document.getElementById('cx_street');s.innerHTML='<option value="">— select —</option>'+((STREETS[code]||[]).map(x=>`<option value="${x[0]}">${x[0]} · ${x[1]} (${x[2]} seg)</option>`).join(''));}
+function fillSegMax(){}
+function saveCtx(){if(!cx_city.value||!cx_street.value){toast("Pick city and street");return;}
+ const st=(STREETS[cx_city.value]||[]).find(x=>x[0]===cx_street.value);
+ DB.context={cityCode:cx_city.value,city:CITY[cx_city.value],streetId:cx_street.value,street:st?st[1]:"",segment:cx_seg.value||"",collector:cx_collector.value||"",_ts:Date.now()};
+ persist();render();closeModal('ctxModal');toast("Context set ✓");}
+
+/* ---------------- RENDER DASH/DB ---------------- */
+function render(){
+ cA.textContent=DB.formA.length;cC.textContent=DB.cpted.length;cP.textContent=DB.photos.length;cI.textContent=DB.interviews.length;
+ const c=DB.context;
+ ctxText.innerHTML=c?`<b>${c.cityCode}</b> · ${c.street} · Seg ${c.segment||"—"} · ${c.collector||""}`:"No context set — tap ⚙";
+ dashCtx.innerHTML=c?`<b>${c.city}</b><br>${c.streetId} — ${c.street}<br>Segment ${c.segment||"—"} · Collector: ${c.collector||"—"}`:"Tap ⚙ to set the study context.";
+ const tot=DB.formA.length+DB.cpted.length+DB.photos.length+DB.interviews.length;
+ dbInfo.innerHTML=`${tot} records on this device — Form A ${DB.formA.length}, CPTED ${DB.cpted.length}, Photos ${DB.photos.length}, Interviews ${DB.interviews.length}.`;
+}
+
+/* ---------------- EXPORT ---------------- */
+function flat(arr,drop){return arr.map(r=>{const o={};o.id=r._id;o.time=new Date(r._ts).toISOString();if(r.ctx){o.city=r.ctx.cityCode;o.street=r.ctx.streetId;o.street_name=r.ctx.street;o.segment=r.ctx.segment;o.collector=r.ctx.collector;}
+  Object.keys(r).forEach(k=>{if(['_id','_ts','ctx'].includes(k))return;if(drop&&drop.includes(k))return;let v=r[k];if(k==='gps'&&v)v=v.lat+','+v.lng;o[k]=v;});return o;});}
+function exportXlsx(){if(typeof XLSX==='undefined'){toast("Export library still loading…");return;}
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat(DB.formA)),"FormA");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat(DB.cpted)),"CPTED");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat(DB.photos,['images']).map((o,i)=>(o.photo_count=(DB.photos[i].images||[]).length,o))),"Photos");
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(flat(DB.interviews)),"Interviews");
+ XLSX.writeFile(wb,"TA-survey-export.xlsx");}
+function exportJson(){const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download="ta-survey-backup.json";a.click();}
+function clearAll(){if(confirm("Delete ALL local records on this device? (Drive copy is kept unless you also delete it there.)")){DB=blank();persist();render();toast("Local data cleared");}}
+
+/* ---------------- DRIVE SYNC ---------------- */
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+let tokenClient=null,accessToken=null,tokenExpiry=0,driveFileId=null,connected=false,syncTimer=null;
+function cid(){return localStorage.getItem('ta_client_id')||"";}
+function setChip(){const c=document.getElementById('syncChip');if(connected){c.className='sync on';c.textContent='☁ Drive';}else{c.className='sync';c.textContent='○ Local';}}
+function setStatus(m,err){const s=document.getElementById('sync_status');if(s)s.textContent=m;const c=document.getElementById('syncChip');if(err){c.className='sync err';c.textContent='☁ !';}document.getElementById('syncInfo').textContent=m;}
+function openSync(){cx_clientid.value=cid();const ls=localStorage.getItem('ta_last_sync');setStatus(connected?("Connected. Last sync: "+(ls?new Date(+ls).toLocaleString():"never")):"Not connected.");openModal('syncModal');}
+function connectDrive(){const v=cx_clientid.value.trim();if(!v){toast("Enter your Google Client ID");return;}localStorage.setItem('ta_client_id',v);tokenClient=null;syncNow(true);}
+function disconnectDrive(){if(accessToken&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(accessToken)}catch(e){}accessToken=null;connected=false;driveFileId=null;setChip();setStatus("Disconnected.");}
+function ensureToken(){return new Promise((res,rej)=>{
+  if(!cid()){rej("No Client ID set");return;}
+  if(accessToken&&Date.now()<tokenExpiry-60000){res(accessToken);return;}
+  if(!window.google||!google.accounts||!google.accounts.oauth2){rej("Google library not loaded yet — check connection");return;}
+  if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,callback:()=>{}});
+  tokenClient.callback=(resp)=>{if(resp&&resp.access_token){accessToken=resp.access_token;tokenExpiry=Date.now()+((resp.expires_in||3500)*1000);res(accessToken);}else rej("Authorisation failed");};
+  tokenClient.error_callback=(e)=>rej((e&&e.type)||"Authorisation cancelled");
+  tokenClient.requestAccessToken({prompt:accessToken?'':'consent'});
+});}
+async function dfind(){const q=encodeURIComponent("name='ta-survey-data.json' and trashed=false");
+  const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&fields=files(id,modifiedTime)`,{headers:{Authorization:'Bearer '+accessToken}});
+  if(!r.ok)throw "Drive list "+r.status; const j=await r.json();return (j.files&&j.files[0])||null;}
+async function dget(id){const r=await fetch(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{headers:{Authorization:'Bearer '+accessToken}});if(!r.ok)throw "Drive get "+r.status;return r.json();}
+async function dcreate(obj){const meta={name:'ta-survey-data.json',mimeType:'application/json'};const b='ta'+Date.now();
+  const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(obj)}\r\n--${b}--`;
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'multipart/related; boundary='+b},body});
+  if(!r.ok)throw "Drive create "+r.status; return (await r.json()).id;}
+async function dupdate(id,obj){const r=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify(obj)});if(!r.ok)throw "Drive update "+r.status;}
+function mergeArr(a,b){const m={};(a||[]).concat(b||[]).forEach(x=>{if(!x||!x._id)return;if(!m[x._id]||(x._ts||0)>(m[x._id]._ts||0))m[x._id]=x;});return Object.values(m).sort((p,q)=>(p._ts||0)-(q._ts||0));}
+function mergeDB(L,R){if(!R)return L;return{context:(R.context&&(R.context._ts||0)>((L.context&&L.context._ts)||0))?R.context:L.context,formA:mergeArr(L.formA,R.formA),cpted:mergeArr(L.cpted,R.cpted),photos:mergeArr(L.photos,R.photos),interviews:mergeArr(L.interviews,R.interviews)};}
+async function syncNow(manual){
+ try{ if(manual)setStatus("Connecting…"); await ensureToken();
+   setStatus("Syncing…");
+   let f=await dfind(); let remote=null; if(f){driveFileId=f.id;remote=await dget(f.id);}
+   DB=mergeDB(DB,remote); localStorage.setItem('ta_db_v2',JSON.stringify(DB)); render();
+   if(driveFileId)await dupdate(driveFileId,DB); else driveFileId=await dcreate(DB);
+   connected=true; setChip(); localStorage.setItem('ta_last_sync',Date.now());
+   setStatus("Synced ✓ "+new Date().toLocaleTimeString()); if(manual)toast("Drive sync complete ✓");
+ }catch(e){ connected=false; setChip(); setStatus("Sync error: "+e,true); if(manual)toast("Sync error: "+e); }
+}
+function autosync(){ if(!connected)return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>syncNow(false),3000); }
+
+/* ---------------- INIT ---------------- */
+buildFormA();buildCPTED();buildIView();render();renderPh();setChip();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+// auto-connect if a client id was saved
+if(cid()){setTimeout(()=>syncNow(false),1500);}
+</script>
+</body>
+</html>
